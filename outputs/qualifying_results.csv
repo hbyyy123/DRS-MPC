@@ -1,0 +1,5 @@
+Condition,DRS_s,MPC_s,DRS_minus_MPC_ms,Fine_1m_ms,Linear_aero_ms,MPC_targets_used
+Dry,108.92,108.459,461.04,436.77,446.98,14
+Wet,138.305,138.191,113.91,116.13,114.66,11
+Dry wind,107.028,106.518,510.09,480.01,498.14,24
+Wet gusts,136.691,136.562,128.95,130.22,131.03,8
