@@ -1,7 +1,8 @@
 # Predictive Rear-Wing DRS Control via Model Predictive Control (DRS-MPC)
 
 **UC Berkeley — EE C220B / MEC 231A Final Project (Team Nine)**  
-Sofia Goulart · Alex Ye · Boyong (Edison) Huang
+Sofia Goulart · Alex Ye · Boyong (Edison) Huang  
+📄 **[Download Final Project Report (PDF)](https://raw.githubusercontent.com/hbyyy123/DRS-MPC/main/docs/ME231A_Final_Project.pdf)**
 
 This repository implements and benchmarks **receding-horizon Model Predictive Control (MPC)** for an active rear-wing Drag Reduction System (DRS) on the **5.513 km Circuit of the Americas (COTA)** layout (and arbitrary user-supplied closed-loop CSV tracks). Both a **single-line qualifying benchmark** (Ghost Race) and an **opponent-aware standing-start head-to-head race** with pre-acceptance swept collision checking are included, together with a standalone interactive HTML5 replay (`outputs/replay.html`).
 
@@ -85,7 +86,9 @@ DRS-MPC/
 ├── data/
 │   ├── cota_us_2012.geojson       # COTA centerline GeoJSON (MIT License)
 │   └── LICENSE_cota.txt
-├── docs/figures/                  # 300-DPI report figures & UI snapshots
+├── docs/
+│   ├── ME231A_Final_Project.pdf   # Final project report (PDF)
+│   └── figures/                   # 300-DPI report figures & UI snapshots
 ├── notebooks/
 │   └── DRS_MPC_COTA.ipynb         # Executed standalone Jupyter / Colab notebook
 ├── outputs/
