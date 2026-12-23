@@ -62,12 +62,12 @@ This repository implements and benchmarks **receding-horizon Model Predictive Co
 ![COTA Circuit Overview (Ghost Race at Start)](docs/figures/cota_overview.png)
 
 <p align="center">
-  <a href="#key-highlights">Highlights</a> ·
-  <a href="#interactive-replay--visual-results">Visual Results</a> ·
-  <a href="#benchmark-summary">Benchmarks</a> ·
-  <a href="#repository-structure">Structure</a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#references--attributions">References</a>
+  <a href="#-key-highlights">Highlights</a> ·
+  <a href="#-interactive-replay--visual-results">Visual Results</a> ·
+  <a href="#-benchmark-summary">Benchmarks</a> ·
+  <a href="#-repository-structure">Structure</a> ·
+  <a href="#-quick-start">Quick Start</a> ·
+  <a href="#-references--attributions">References</a>
 </p>
 
 ---
