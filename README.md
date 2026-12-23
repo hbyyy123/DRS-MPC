@@ -1,35 +1,93 @@
-# Predictive Rear-Wing DRS Control via Model Predictive Control (DRS-MPC)
+<div align="center">
 
-**UC Berkeley — EE C220B / MEC 231A Final Project (Team Nine)**  
-Sofia Goulart · Alex Ye · Boyong (Edison) Huang  
-📄 **[Download Final Project Report (PDF)](https://raw.githubusercontent.com/hbyyy123/DRS-MPC/main/docs/ME231A_Final_Project.pdf)**
+<h1>Predictive Rear-Wing DRS Control via Model Predictive Control (DRS-MPC)</h1>
+
+<p><sub>UC Berkeley · EE C220B / MEC 231A · Team Nine<br>Sofia Goulart · Alex Ye · Boyong (Edison) Huang</sub></p>
+
+<p>
+  <a href="https://raw.githubusercontent.com/hbyyy123/DRS-MPC/main/docs/ME231A_Final_Project.pdf">
+    <img src="https://img.shields.io/badge/Report-PDF-003262?style=flat-square&logo=googledocs&logoColor=white&labelColor=374151" height="24" alt="Download Final Project Report (PDF)">
+  </a>
+  &nbsp;
+  <a href="https://github.com/hbyyy123/DRS-MPC/blob/main/outputs/replay.html">
+    <img src="https://img.shields.io/badge/Replay-HTML5-0F766E?style=flat-square&logo=html5&logoColor=white&labelColor=374151" height="24" alt="Interactive HTML5 Replay">
+  </a>
+  &nbsp;
+  <a href="https://github.com/hbyyy123/DRS-MPC/blob/main/notebooks/DRS_MPC_COTA.ipynb">
+    <img src="https://img.shields.io/badge/Notebook-Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white&labelColor=374151" height="24" alt="Jupyter Notebook">
+  </a>
+</p>
+
+<p>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" height="20" alt="Python"></a>
+  <a href="https://web.casadi.org/"><img src="https://img.shields.io/badge/CasADi-0068B5?style=flat-square" height="20" alt="CasADi"></a>
+  <a href="https://numpy.org/"><img src="https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white" height="20" alt="NumPy"></a>
+  <a href="https://scipy.org/"><img src="https://img.shields.io/badge/SciPy-8CAAE6?style=flat-square&logo=scipy&logoColor=white" height="20" alt="SciPy"></a>
+  <a href="https://numba.pydata.org/"><img src="https://img.shields.io/badge/Numba-00A3E0?style=flat-square&logo=numba&logoColor=white" height="20" alt="Numba"></a>
+  <a href="https://shapely.readthedocs.io/"><img src="https://img.shields.io/badge/Shapely-5C3EE8?style=flat-square" height="20" alt="Shapely"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-15803D?style=flat-square&logo=opensourceinitiative&logoColor=white&labelColor=374151" height="20" alt="MIT License"></a>
+</p>
+
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="25%" align="center">
+        <img src="https://api.iconify.design/lucide/flag.svg?color=%23B91C1C" width="16" height="16" align="absmiddle" alt="">&nbsp; Circuit
+      </th>
+      <th width="25%" align="center">
+        <img src="https://api.iconify.design/lucide/sliders-horizontal.svg?color=%230068B5" width="16" height="16" align="absmiddle" alt="">&nbsp; Controller
+      </th>
+      <th width="25%" align="center">
+        <img src="https://api.iconify.design/lucide/gauge.svg?color=%230F766E" width="16" height="16" align="absmiddle" alt="">&nbsp; Dry Gain
+      </th>
+      <th width="25%" align="center">
+        <img src="https://api.iconify.design/lucide/shield-check.svg?color=%2315803D" width="16" height="16" align="absmiddle" alt="">&nbsp; Safety Check
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center">COTA · 5.513 km</td>
+      <td align="center">71-Target MPC (360 m)</td>
+      <td align="center">+461.04 ms vs. DRS</td>
+      <td align="center">SAT + Shapely (≥ 0.45 m)</td>
+    </tr>
+  </tbody>
+</table>
+
+</div>
 
 This repository implements and benchmarks **receding-horizon Model Predictive Control (MPC)** for an active rear-wing Drag Reduction System (DRS) on the **5.513 km Circuit of the Americas (COTA)** layout (and arbitrary user-supplied closed-loop CSV tracks). Both a **single-line qualifying benchmark** (Ghost Race) and an **opponent-aware standing-start head-to-head race** with pre-acceptance swept collision checking are included, together with a standalone interactive HTML5 replay (`outputs/replay.html`).
 
----
+![COTA Circuit Overview (Ghost Race at Start)](docs/figures/cota_overview.png)
 
-## Key Highlights
-
-- **Unified Vehicle & Aerodynamic Physics (`src/vehicle_model.py`):**
-  - Unifies the team's CasADi continuous-time, forward-Euler discretized, Jacobian-linearized, and piecewise traction-limited models with the spatial lap-time optimizer under a single consistent track-car specification (`m = 800 kg`, `A_ref = 1.5 m^2`, `CL in [1.80, 3.14]`, quadratic induced-drag polar `CD in [0.65, 1.15]`, `P_avail = 680 kW`, `F_drive_max = 16.0 kN`, tire-limited braking `K_b = 28.0 kN`, and `70 deg/s` flap rate).
-  - Enforces a shared tire friction circle coupling lateral cornering demand ($mV^2\kappa$) with longitudinal drive and braking forces, counting rolling resistance and traction limits exactly once.
-- **Calibrated Baseline vs. 71-Target MPC (`src/controllers.py`):**
-  - Compares a dry-calibrated two-state heuristic DRS baseline (`132 m` map preview, `25%` lateral-grip trigger) against a **71-target receding-horizon MPC** (`0°` to `35°` in `0.5°` steps, optimizing predicted travel time over a `360 m` lookahead horizon and committing only the next `12 m` block before replanning).
-  - Decouples **predictive switching timing** (`Binary Timing MPC`) from **intermediate-angle drag modulation** (`71-target MPC`), plus sensitivity checks on a finer `1 m` spatial mesh and the original linear-drag law.
-- **Opponent-Aware Head-to-Head Racing (`src/race_planner.py`):**
-  - Both cars launch side-by-side from rest ($t = 0$, $V_0 = 0$, lateral grid offsets $\pm 1.85\text{ m}$, identical heading $\psi_0$).
-  - Every `12 s`, a shared planner scores smooth quintic lane-change continuations (`hold`, `line`, `left`, `right`) and rejects track-boundary violations (`0.12 m`-padded swept convex hulls) and oriented-bounding-box conflicts (Separating Axis Theorem clearance $\ge 0.45\text{ m}$ at `20 ms` & `5 ms`, cross-checked via Shapely polygon distance $\ge 0.40\text{ m}$ at `10 ms`) **before** committing either car.
+<p align="center">
+  <a href="#key-highlights">Highlights</a> ·
+  <a href="#interactive-replay--visual-results">Visual Results</a> ·
+  <a href="#benchmark-summary">Benchmarks</a> ·
+  <a href="#repository-structure">Structure</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#references--attributions">References</a>
+</p>
 
 ---
 
-## Interactive Replay & Visual Results
+## <img src="https://api.iconify.design/lucide/sparkles.svg?color=%23003262" width="20" height="20" align="absmiddle" alt=""> Key Highlights
+
+| Module | Key Method &amp; Specs |
+| :--- | :--- |
+| **Unified Vehicle &amp; Aero Physics**<br>`src/vehicle_model.py` | Unifies the team's CasADi continuous-time, forward-Euler discretized, Jacobian-linearized, and piecewise traction-limited models with the spatial lap-time optimizer under a single track-car spec (`m = 800 kg`, `A_ref = 1.5 m^2`, `CL in [1.80, 3.14]`, quadratic induced-drag polar `CD in [0.65, 1.15]`, `P_avail = 680 kW`, `F_drive_max = 16.0 kN`, tire-limited braking `K_b = 28.0 kN`, and `70 deg/s` flap rate). Enforces a shared tire friction circle coupling lateral cornering demand ($mV^2\kappa$) with longitudinal drive and braking forces, counting rolling resistance and traction limits exactly once. |
+| **Baseline vs. 71-Target MPC**<br>`src/controllers.py` | Compares a dry-calibrated two-state heuristic DRS baseline (`132 m` map preview, `25%` lateral-grip trigger) against a **71-target receding-horizon MPC** (`0°` to `35°` in `0.5°` steps, optimizing predicted travel time over a `360 m` lookahead horizon and committing only the next `12 m` block before replanning). Decouples **predictive switching timing** (`Binary Timing MPC`) from **intermediate-angle drag modulation** (`71-target MPC`), plus sensitivity checks on a finer `1 m` spatial mesh and the original linear-drag law. |
+| **Head-to-Head Race Planner**<br>`src/race_planner.py` | Both cars launch side-by-side from rest ($t = 0$, $V_0 = 0$, lateral grid offsets $\pm 1.85\text{ m}$, identical heading $\psi_0$). Every `12 s`, a shared planner scores smooth quintic lane-change continuations (`hold`, `line`, `left`, `right`) and rejects track-boundary violations (`0.12 m`-padded swept convex hulls) and oriented-bounding-box conflicts (Separating Axis Theorem clearance $\ge 0.45\text{ m}$ at `20 ms` &amp; `5 ms`, cross-checked via Shapely polygon distance $\ge 0.40\text{ m}$ at `10 ms`) **before** committing either car. |
+
+---
+
+## <img src="https://api.iconify.design/lucide/activity.svg?color=%230F766E" width="20" height="20" align="absmiddle" alt=""> Interactive Replay & Visual Results
 
 Open [`outputs/replay.html`](outputs/replay.html) directly in any browser after cloning (or regenerating via `scripts/run_all.py`) to explore:
+
 - **Ghost Race (Qualifying):** Synchronized same-line replay with magnified longitudinal gap ruler, live downforce/drag/grip-use telemetry, 7 clickable COTA sector splits, and cumulative gain curve.
 - **Race (Standing Start):** Side-by-side standing start with grid-swap toggle (`DRS left` / `DRS right`), `Trackside` & `Full circuit` cameras, and `0.25x`–`5x` playback speed.
-
-### COTA Circuit Overview (Ghost Race at Start)
-![COTA Overview](docs/figures/cota_overview.png)
 
 ### Mid-Lap Telemetry & Section Splits (`t = 37.08 s`, `s = 1,847 m`)
 ![Ghost Replay Mid-Lap](docs/figures/ghost_replay.png)
@@ -39,7 +97,9 @@ Open [`outputs/replay.html`](outputs/replay.html) directly in any browser after 
 
 ---
 
-## Benchmark Summary (COTA, 5,539.5 m Minimum-Curvature Line)
+## <img src="https://api.iconify.design/lucide/bar-chart-3.svg?color=%230068B5" width="20" height="20" align="absmiddle" alt=""> Benchmark Summary
+
+*All benchmarks run on the COTA 5,539.5 m minimum-curvature racing line.*
 
 ### 1. Single-Car Qualifying & Sensitivity Checks
 
@@ -79,7 +139,7 @@ Swapping starting grid sides reverses individual race winners by `0.29–4.18 s`
 
 ---
 
-## Repository Structure
+## <img src="https://api.iconify.design/lucide/folder-tree.svg?color=%23B45309" width="20" height="20" align="absmiddle" alt=""> Repository Structure
 
 ```text
 DRS-MPC/
@@ -110,7 +170,7 @@ DRS-MPC/
 
 ---
 
-## Quick Start
+## <img src="https://api.iconify.design/lucide/terminal.svg?color=%23374151" width="20" height="20" align="absmiddle" alt=""> Quick Start
 
 ```bash
 pip install -r requirements.txt
@@ -127,10 +187,16 @@ python scripts/build_notebook.py
 
 ---
 
-## References & Attributions
+## <img src="https://api.iconify.design/lucide/book-open.svg?color=%235C3EE8" width="20" height="20" align="absmiddle" alt=""> References & Attributions
 
 1. **COTA GeoJSON Centerline:** Tomislav Bacinger, [`bacinger/f1-circuits`](https://github.com/bacinger/f1-circuits) (`us-2012.geojson`, MIT License), scaled to Formula 1's official [5.513 km COTA circuit length](https://www.formula1.com/en/latest/article/circuit-guide-everything-you-need-to-know-about-the-circuit-of-the-americas.3OjhBbugiQRmN4FnlpBtBc).
 2. **Minimum-Curvature Racing Line QP:** A. Heilmeier et al., *"Minimum curvature trajectory planning and control for an autonomous race car,"* *Vehicle System Dynamics* (2020); [`TUMFTM/global_racetrajectory_optimization`](https://github.com/TUMFTM/global_racetrajectory_optimization).
 3. **Aerodynamics & Vehicle Dynamics:** J. Katz, *Race Car Aerodynamics* (1995); W. F. Milliken & D. L. Milliken, *Race Car Vehicle Dynamics* (1995).
 4. **Two-Pass Friction-Circle Speed Profile:** N. R. Kapania, *Trajectory Planning and Control for an Autonomous Race Vehicle*, Ph.D. thesis, Stanford Dynamic Design Lab (2016), [DDL Thesis](https://ddl.stanford.edu/publications/thesis/trajectory-planning-and-control-autonomous-race-vehicle).
 5. **Continuous Swept Collision Checking:** TUM [CommonRoad Drivability Checker](https://commonroad.in.tum.de/docs/commonroad-drivability-checker/sphinx/api_collision.html) & opponent-occupancy context from [MDPI *Mathematics* 14(3):467](https://doi.org/10.3390/math14030467).
+
+---
+
+## <img src="https://api.iconify.design/lucide/scale.svg?color=%2315803D" width="20" height="20" align="absmiddle" alt=""> License
+
+This project is released under the [MIT License](LICENSE). Copyright © 2026 Boyong Huang.
