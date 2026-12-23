@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/Report-PDF-003262?style=flat-square&logo=googledocs&logoColor=white&labelColor=374151" height="24" alt="Download Final Project Report (PDF)">
   </a>
   &nbsp;
-  <a href="https://github.com/hbyyy123/DRS-MPC/blob/main/outputs/replay.html">
+  <a href="https://hbyyy123.github.io/DRS-MPC/outputs/replay.html">
     <img src="https://img.shields.io/badge/Replay-HTML5-0F766E?style=flat-square&logo=html5&logoColor=white&labelColor=374151" height="24" alt="Interactive HTML5 Replay">
   </a>
   &nbsp;
@@ -47,7 +47,7 @@
   </thead>
   <tbody>
     <tr>
-      <td align="center">COTA · 5.513 km</td>
+      <td align="center"><a href="https://circuitoftheamericas.com/">COTA · 5.513 km</a></td>
       <td align="center">71-Target MPC (360 m)</td>
       <td align="center">+461.04 ms vs. DRS</td>
       <td align="center">SAT + Shapely (≥ 0.45 m)</td>
@@ -84,7 +84,7 @@ This repository implements and benchmarks **receding-horizon Model Predictive Co
 
 ## <img src="https://api.iconify.design/lucide/activity.svg?color=%230F766E" width="20" height="20" align="absmiddle" alt=""> Interactive Replay & Visual Results
 
-Open [`outputs/replay.html`](outputs/replay.html) directly in any browser after cloning (or regenerating via `scripts/run_all.py`) to explore:
+Open the [live interactive replay](https://hbyyy123.github.io/DRS-MPC/outputs/replay.html) directly in your browser (no setup required), or open [`outputs/replay.html`](outputs/replay.html) locally after cloning/regenerating via `scripts/run_all.py` to explore:
 
 - **Ghost Race (Qualifying):** Synchronized same-line replay with magnified longitudinal gap ruler, live downforce/drag/grip-use telemetry, 7 clickable COTA sector splits, and cumulative gain curve.
 - **Race (Standing Start):** Side-by-side standing start with grid-swap toggle (`DRS left` / `DRS right`), `Trackside` & `Full circuit` cameras, and `0.25x`–`5x` playback speed.
